@@ -58,6 +58,13 @@ const Product = sequelize.define('Product', {
     comment: 'Whether purchase price already includes GST',
   },
 
+  purchase_gst_percent: {
+    type: DataTypes.DECIMAL(5, 2),
+    allowNull: true,
+    defaultValue: 0,
+    comment: 'How much GST % was already included/added in purchase price',
+  },
+
   stock_quantity: {
     type: DataTypes.INTEGER,
     allowNull: false,

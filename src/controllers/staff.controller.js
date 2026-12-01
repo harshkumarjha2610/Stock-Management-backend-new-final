@@ -74,6 +74,19 @@ const updateStaff = catchAsync(async (req, res) => {
   sendSuccess(res, staff, 'Staff member updated successfully.');
 });
 
+const toggleStaffStatus = catchAsync(async (req, res) => {
+  const staff = await staffService.toggleStaffStatus(
+    req.params.id,
+    req.body.status,
+    req.storeId
+  );
+  sendSuccess(
+    res,
+    staff,
+    `Staff access ${staff.status === 'ACTIVE' ? 'enabled' : 'disabled'} successfully.`
+  );
+});
+
 const deleteStaff = catchAsync(async (req, res) => {
   const result = await staffService.deleteStaff(req.params.id, req.storeId);
   sendSuccess(res, result, 'Staff member deleted successfully.');
@@ -84,4 +97,17 @@ const markAttendance = catchAsync(async (req, res) => {
   sendSuccess(res, attendance, 'Attendance marked successfully.');
 });
 
-module.exports = { createStaff, getStaff, getStaffMe, getStaffById, updateStaff, deleteStaff, checkIn, checkOut, getAttendance, getAllAttendance, markAttendance };
+module.exports = {
+  createStaff,
+  getStaff,
+  getStaffMe,
+  getStaffById,
+  updateStaff,
+  toggleStaffStatus,
+  deleteStaff,
+  checkIn,
+  checkOut,
+  getAttendance,
+  getAllAttendance,
+  markAttendance,
+};

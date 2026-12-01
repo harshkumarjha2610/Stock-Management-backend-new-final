@@ -26,6 +26,23 @@ const seedSuperAdmin = async () => {
       console.log(`✅ Super Admin seeded: ${env.superAdmin.email}`);
     }
 
+    // Also seed alternate demo admin credentials if they don't exist
+    const existingAltAdmin = await User.findOne({
+      where: { email: 'admin@stockmgmt.com' },
+    });
+
+    if (!existingAltAdmin) {
+      await User.create({
+        name: 'Super Admin (Demo)',
+        email: 'admin@stockmgmt.com',
+        password_hash: 'Admin@123',
+        role: ROLES.SUPER_ADMIN,
+        store_id: null,
+        status: 'ACTIVE',
+      });
+      console.log('✅ Demo Admin alias seeded: admin@stockmgmt.com');
+    }
+
     // Seed Demo Staff account for testing role-based visibility
     const existingStaff = await User.findOne({
       where: { email: 'staff@stockmgmt.com' },

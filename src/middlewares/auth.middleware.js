@@ -2,11 +2,12 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const AppError = require('../utils/AppError');
 const ROLES = require('../constants/roles');
+const { User } = require('../models');
 
 /**
  * Verifies JWT token from Authorization header and attaches user payload to req.user.
  */
-const authenticateUser = (req, res, next) => {
+const authenticateUser = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -18,8 +19,18 @@ const authenticateUser = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, env.jwt.secret);
     req.user = decoded; // { id, store_id, role }
+
+    // If a staff member's access switcher is turned OFF, deny ongoing session immediately
+    if (decoded.role === ROLES.STAFF) {
+      const dbUser = await User.findByPk(decoded.id, { attributes: ['id', 'status'] });
+      if (!dbUser || dbUser.status === 'INACTIVE') {
+        return next(new AppError('Staff access disabled: Your account has been turned off by Super Admin.', 403));
+      }
+    }
+
     next();
   } catch (err) {
+    if (err instanceof AppError) return next(err);
     return next(new AppError('Invalid or expired token.', 401));
   }
 };

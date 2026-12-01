@@ -23,6 +23,7 @@ const createProductSchema = Joi.object({
 
   gst_percent: Joi.number().min(0).max(100).default(0),
   is_gst_included: Joi.boolean().default(false),
+  purchase_gst_percent: Joi.number().min(0).max(100).allow(null).default(0),
   discount_percent: Joi.number().min(0).max(100).allow(null),
   discounted_price: Joi.number().min(0).allow(null),
 
@@ -98,6 +99,7 @@ const updateProductSchema = Joi.object({
 
   gst_percent: Joi.number().min(0).max(100),
   is_gst_included: Joi.boolean(),
+  purchase_gst_percent: Joi.number().min(0).max(100).allow(null),
   discount_percent: Joi.number().min(0).max(100).allow(null),
   discounted_price: Joi.number().min(0).allow(null),
 

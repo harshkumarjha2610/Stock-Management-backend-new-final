@@ -103,31 +103,41 @@ const updateStaff = async (id, data, storeId) => {
   }
 
   // Update linked User account
+  let linkedUser = null;
   if (staff.user_id) {
-    const user = await User.findByPk(staff.user_id);
+    linkedUser = await User.findByPk(staff.user_id);
+  } else if (staff.email_id) {
+    linkedUser = await User.findOne({ where: { email: staff.email_id } });
+  }
 
-    if (user) {
-      if (data.name !== undefined) {
-        user.name = data.name;
-      }
+  if (linkedUser) {
+    if (data.name !== undefined) {
+      linkedUser.name = data.name;
+    }
 
-      if (data.phone !== undefined) {
-        user.phone = data.phone;
-      }
+    if (data.phone !== undefined) {
+      linkedUser.phone = data.phone;
+    }
 
-      if (data.email_id !== undefined) {
-        user.email = data.email_id;
-      }
+    if (data.email_id !== undefined) {
+      linkedUser.email = data.email_id;
+    }
 
-      // Change password only if a new one is entered
-      if (
-        data.password &&
-        data.password.trim() !== ""
-      ) {
-        user.password_hash = data.password;
-      }
+    // Change password only if a new one is entered
+    if (
+      data.password &&
+      data.password.trim() !== ""
+    ) {
+      linkedUser.password_hash = data.password;
+    }
 
-      await user.save();
+    if (data.status !== undefined) {
+      linkedUser.status = data.status.toUpperCase();
+    }
+
+    await linkedUser.save();
+    if (!staff.user_id) {
+      staff.user_id = linkedUser.id;
     }
   }
 
@@ -144,6 +154,45 @@ const updateStaff = async (id, data, storeId) => {
       ? data.status.toUpperCase()
       : staff.status,
   });
+
+  return staff.reload();
+};
+
+/**
+ * Switcher to toggle staff system access on / off.
+ * When ON: staff and linked user account are ACTIVE -> staff can access.
+ * When OFF: staff and linked user account are INACTIVE -> staff cannot access.
+ */
+const toggleStaffStatus = async (id, targetStatus, storeId) => {
+  const staff = await getStaffById(id, storeId);
+
+  let newStatus;
+  if (targetStatus) {
+    newStatus = targetStatus.toUpperCase();
+  } else {
+    newStatus = staff.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+  }
+
+  // Update staff status
+  staff.status = newStatus;
+  await staff.save();
+
+  // Sync status to linked user account
+  let linkedUser = null;
+  if (staff.user_id) {
+    linkedUser = await User.findByPk(staff.user_id);
+  } else if (staff.email_id) {
+    linkedUser = await User.findOne({ where: { email: staff.email_id } });
+  }
+
+  if (linkedUser) {
+    linkedUser.status = newStatus;
+    await linkedUser.save();
+    if (!staff.user_id) {
+      staff.user_id = linkedUser.id;
+      await staff.save();
+    }
+  }
 
   return staff.reload();
 };
@@ -288,6 +337,7 @@ module.exports = {
   getStaffById,
   getStaffByUserId,
   updateStaff,
+  toggleStaffStatus,
   deleteStaff,
   checkIn,
   checkOut,

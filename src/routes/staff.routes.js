@@ -9,6 +9,7 @@ const validate = require('../middlewares/validate.middleware');
 const {
     createStaffSchema,
     updateStaffSchema,
+    toggleStaffStatusSchema,
 } = require('../validations/staff.validation');
 const ROLES = require('../constants/roles');
 
@@ -56,6 +57,13 @@ router.put(
     authorizeRoles(ROLES.SUPER_ADMIN, ROLES.ADMIN),
     validate(updateStaffSchema),
     ctrl.updateStaff
+);
+
+router.patch(
+    '/:id/status',
+    authorizeRoles(ROLES.SUPER_ADMIN, ROLES.ADMIN),
+    validate(toggleStaffStatusSchema),
+    ctrl.toggleStaffStatus
 );
 
 router.delete(

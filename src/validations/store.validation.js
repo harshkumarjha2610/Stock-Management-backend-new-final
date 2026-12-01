@@ -18,6 +18,9 @@ const createStoreSchema = Joi.object({
   logo_url: Joi.string().allow('', null),
   upi_id: Joi.string().allow('', null),
   upi_payee_name: Joi.string().max(150).allow('', null),
+  latitude: Joi.number().min(-90).max(90).allow(null).optional(),
+  longitude: Joi.number().min(-180).max(180).allow(null).optional(),
+  geofence_radius: Joi.number().integer().min(50).max(50000).optional(),
   admins: Joi.array().items(adminSchema).optional(),
 });
 
@@ -31,6 +34,9 @@ const updateStoreSchema = Joi.object({
   logo_url: Joi.string().allow('', null),
   upi_id: Joi.string().allow('', null),
   upi_payee_name: Joi.string().max(150).allow('', null),
+  latitude: Joi.number().min(-90).max(90).allow(null).optional(),
+  longitude: Joi.number().min(-180).max(180).allow(null).optional(),
+  geofence_radius: Joi.number().integer().min(50).max(50000).optional(),
   admins: Joi.array().items(adminSchema).optional(),
 }).min(1);
 

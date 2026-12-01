@@ -42,6 +42,7 @@ const createProduct = async (data, storeId) => {
         selling_price: productData.selling_price,
         gst_percent: productData.gst_percent,
         is_gst_included: productData.is_gst_included || false,
+        purchase_gst_percent: productData.is_gst_included ? (productData.purchase_gst_percent ?? 0) : 0,
         discount_percent: productData.discount_percent !== undefined ? productData.discount_percent : null,
         discounted_price: productData.discounted_price !== undefined ? productData.discounted_price : null,
         min_stock_level: productData.min_stock_level,
@@ -120,10 +121,21 @@ const getProducts = async (storeId, query = {}) => {
     store_id: storeId,
   };
 
-  // Search by name
+  // Search by name, invoice_number, brand, sku, or barcode
   if (query.search) {
-    where.name = {
-      [Op.iLike]: `%${query.search}%`,
+    where[Op.or] = [
+      { name: { [Op.iLike]: `%${query.search}%` } },
+      { invoice_number: { [Op.iLike]: `%${query.search}%` } },
+      { brand: { [Op.iLike]: `%${query.search}%` } },
+      { sku: { [Op.iLike]: `%${query.search}%` } },
+      { barcode: { [Op.iLike]: `%${query.search}%` } },
+    ];
+  }
+
+  // Filter by invoice number
+  if (query.invoice_number) {
+    where.invoice_number = {
+      [Op.iLike]: `%${query.invoice_number}%`,
     };
   }
 
@@ -137,13 +149,18 @@ const getProducts = async (storeId, query = {}) => {
     where.brand = query.brand;
   }
 
-  const { rows, count } = await Product.findAndCountAll({
+  const findOptions = {
     where,
     include: [{ association: 'sizes' }],
     order: [['created_at', 'DESC']],
-    limit,
-    offset,
-  });
+  };
+
+  if (query.page || query.limit) {
+    findOptions.limit = limit;
+    findOptions.offset = offset;
+  }
+
+  const { rows, count } = await Product.findAndCountAll(findOptions);
 
   if (!query.page) return rows;
 
@@ -266,6 +283,7 @@ const updateProduct = async (id, data, storeId) => {
       selling_price: productData.selling_price,
       gst_percent: productData.gst_percent,
       is_gst_included: productData.is_gst_included !== undefined ? productData.is_gst_included : false,
+      purchase_gst_percent: productData.is_gst_included ? (productData.purchase_gst_percent ?? 0) : 0,
       discount_percent: productData.discount_percent !== undefined ? productData.discount_percent : null,
       discounted_price: productData.discounted_price !== undefined ? productData.discounted_price : null,
       min_stock_level: productData.min_stock_level,

@@ -44,6 +44,19 @@ const Store = sequelize.define('Store', {
     type: DataTypes.STRING(150),
     allowNull: true,
   },
+  latitude: {
+    type: DataTypes.DECIMAL(10, 8),
+    allowNull: true,
+  },
+  longitude: {
+    type: DataTypes.DECIMAL(11, 8),
+    allowNull: true,
+  },
+  geofence_radius: {
+    type: DataTypes.INTEGER,
+    defaultValue: 500,
+    allowNull: false,
+  },
 }, {
   tableName: 'stores',
 });

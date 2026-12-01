@@ -84,6 +84,9 @@ model Store {
   logo_url       String?
   upi_id         String?          @db.VarChar(150)
   upi_payee_name String?          @db.VarChar(150)
+  latitude       Decimal?         @db.Decimal(10, 8)
+  longitude      Decimal?         @db.Decimal(11, 8)
+  geofence_radius Int             @default(500)
   created_at     DateTime         @default(now()) @map("created_at")
   updated_at     DateTime         @updatedAt @map("updated_at")
   users          User[]
@@ -132,10 +135,11 @@ model Product {
 
   buying_price      Decimal         @default(0) @db.Decimal(12, 2)
   selling_price     Decimal         @default(0) @db.Decimal(12, 2)
-  gst_percent       Decimal         @default(0) @db.Decimal(5, 2)
-  is_gst_included   Boolean         @default(false)
-  discount_percent  Decimal?        @db.Decimal(5, 2)
-  discounted_price  Decimal?        @db.Decimal(12, 2)
+  gst_percent          Decimal         @default(0) @db.Decimal(5, 2)
+  is_gst_included      Boolean         @default(false)
+  purchase_gst_percent Decimal?        @default(0) @db.Decimal(5, 2)
+  discount_percent     Decimal?        @db.Decimal(5, 2)
+  discounted_price     Decimal?        @db.Decimal(12, 2)
 
   stock_quantity    Int             @default(0)
   min_stock_level   Int             @default(5)

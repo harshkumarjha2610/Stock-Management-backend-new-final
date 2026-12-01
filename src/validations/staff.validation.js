@@ -37,7 +37,14 @@ const updateStaffSchema = Joi.object({
     .default('ACTIVE'),
 });
 
+const toggleStaffStatusSchema = Joi.object({
+  status: Joi.string()
+    .valid('ACTIVE', 'INACTIVE', 'Active', 'Inactive')
+    .optional(),
+});
+
 module.exports = {
   createStaffSchema,
   updateStaffSchema,
+  toggleStaffStatusSchema,
 };
