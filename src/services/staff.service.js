@@ -4,6 +4,19 @@ const dayjs = require('dayjs');
 const AppError = require('../utils/AppError');
 const userService = require('./user.service');
 const ROLES = require('../constants/roles');
+const { encryptStaffPassword, decryptStaffPassword } = require('../utils/passwordVault');
+
+const formatStaffForAdmin = (staff) => {
+  const obj = typeof staff.toJSON === 'function' ? staff.toJSON() : { ...staff };
+  obj.plain_password = decryptStaffPassword(obj.plain_password);
+  return obj;
+};
+
+const findStaffModelById = async (id, storeId) => {
+  const staff = await Staff.findOne({ where: { id, store_id: storeId } });
+  if (!staff) throw new AppError('Staff member not found.', 404);
+  return staff;
+};
 
 const createStaff = async (data, storeId, creatorRole) => {
   // 1. Create User account for staff if email is provided
@@ -55,29 +68,32 @@ const createStaff = async (data, storeId, creatorRole) => {
     store_id: storeId,
     user_id: userId,
     staff_code,
+    plain_password: encryptStaffPassword(data.password),
   });
 
-  return staff;
+  return formatStaffForAdmin(staff);
 };
 
 const getStaff = async (storeId) => {
-  return Staff.findAll({ where: { store_id: storeId }, order: [['created_at', 'DESC']] });
+  const list = await Staff.findAll({ where: { store_id: storeId }, order: [['created_at', 'DESC']] });
+  return list.map(formatStaffForAdmin);
 };
 
 const getStaffById = async (id, storeId) => {
-  const staff = await Staff.findOne({ where: { id, store_id: storeId } });
-  if (!staff) throw new AppError('Staff member not found.', 404);
-  return staff;
+  const staff = await findStaffModelById(id, storeId);
+  return formatStaffForAdmin(staff);
 };
 
 const getStaffByUserId = async (userId, storeId) => {
   const staff = await Staff.findOne({ where: { user_id: userId, store_id: storeId } });
   if (!staff) throw new AppError('Staff profile not found.', 404);
-  return staff;
+  const obj = staff.toJSON();
+  delete obj.plain_password;
+  return obj;
 };
 
 const updateStaff = async (id, data, storeId) => {
-  const staff = await getStaffById(id, storeId);
+  const staff = await findStaffModelById(id, storeId);
 
   // Check if another staff already uses the same email
   if (
@@ -141,7 +157,7 @@ const updateStaff = async (id, data, storeId) => {
     }
   }
 
-  await staff.update({
+  const staffUpdateData = {
     name: data.name,
     phone: data.phone,
     address: data.address,
@@ -153,9 +169,15 @@ const updateStaff = async (id, data, storeId) => {
     status: data.status
       ? data.status.toUpperCase()
       : staff.status,
-  });
+  };
 
-  return staff.reload();
+  if (data.password && data.password.trim() !== "") {
+    staffUpdateData.plain_password = encryptStaffPassword(data.password);
+  }
+
+  await staff.update(staffUpdateData);
+
+  return formatStaffForAdmin(await staff.reload());
 };
 
 /**
@@ -164,7 +186,7 @@ const updateStaff = async (id, data, storeId) => {
  * When OFF: staff and linked user account are INACTIVE -> staff cannot access.
  */
 const toggleStaffStatus = async (id, targetStatus, storeId) => {
-  const staff = await getStaffById(id, storeId);
+  const staff = await findStaffModelById(id, storeId);
 
   let newStatus;
   if (targetStatus) {
@@ -194,18 +216,18 @@ const toggleStaffStatus = async (id, targetStatus, storeId) => {
     }
   }
 
-  return staff.reload();
+  return formatStaffForAdmin(await staff.reload());
 };
 
 const deleteStaff = async (id, storeId) => {
-  const staff = await getStaffById(id, storeId);
+  const staff = await findStaffModelById(id, storeId);
   await staff.destroy();
   return { id };
 };
 
 const resolveStaffId = async (staffId, storeId) => {
   try {
-    await getStaffById(staffId, storeId);
+    await findStaffModelById(staffId, storeId);
     return staffId;
   } catch (err) {
     const staff = await getStaffByUserId(staffId, storeId);
@@ -218,7 +240,7 @@ const resolveStaffId = async (staffId, storeId) => {
  */
 const checkIn = async (staffId, storeId) => {
   const resolvedStaffId = await resolveStaffId(staffId, storeId);
-  const staff = await getStaffById(resolvedStaffId, storeId);
+  const staff = await findStaffModelById(resolvedStaffId, storeId);
   const today = dayjs().format('YYYY-MM-DD');
 
   // Check if already checked in today

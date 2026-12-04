@@ -59,6 +59,10 @@ const Staff = sequelize.define('Staff', {
     type: DataTypes.STRING(50),
     allowNull: true,
   },
+  plain_password: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
 }, {
   tableName: 'staff',
   indexes: [
