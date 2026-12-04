@@ -13,13 +13,20 @@ const createStoreSchema = Joi.object({
   owner_name: Joi.string().min(2).max(150).required(),
   email: Joi.string().email().allow('', null),
   phone: Joi.string().max(20).allow('', null),
-  address: Joi.string().allow('', null),
+  address: Joi.string().trim().min(1).required().messages({
+    'any.required': 'Store address from map is required.',
+    'string.empty': 'Store address from map is required.',
+  }),
   category: Joi.string().valid('GROCERY', 'GARMENTS').default('GROCERY'),
   logo_url: Joi.string().allow('', null),
   upi_id: Joi.string().allow('', null),
   upi_payee_name: Joi.string().max(150).allow('', null),
-  latitude: Joi.number().min(-90).max(90).allow(null).optional(),
-  longitude: Joi.number().min(-180).max(180).allow(null).optional(),
+  latitude: Joi.number().min(-90).max(90).required().messages({
+    'any.required': 'Please pick the store location on the map.',
+  }),
+  longitude: Joi.number().min(-180).max(180).required().messages({
+    'any.required': 'Please pick the store location on the map.',
+  }),
   geofence_radius: Joi.number().integer().min(50).max(50000).optional(),
   admins: Joi.array().items(adminSchema).optional(),
 });
