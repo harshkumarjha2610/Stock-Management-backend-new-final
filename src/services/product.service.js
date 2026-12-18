@@ -121,7 +121,7 @@ const getProducts = async (storeId, query = {}) => {
     store_id: storeId,
   };
 
-  // Search by name, invoice_number, brand, sku, or barcode
+  // Search by name, invoice_number, brand, sku, barcode, or hsn_code
   if (query.search) {
     where[Op.or] = [
       { name: { [Op.iLike]: `%${query.search}%` } },
@@ -129,6 +129,7 @@ const getProducts = async (storeId, query = {}) => {
       { brand: { [Op.iLike]: `%${query.search}%` } },
       { sku: { [Op.iLike]: `%${query.search}%` } },
       { barcode: { [Op.iLike]: `%${query.search}%` } },
+      { hsn_code: { [Op.iLike]: `%${query.search}%` } },
     ];
   }
 

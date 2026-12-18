@@ -195,6 +195,7 @@ const createBill = async (data, storeId, billedByUserId) => {
     await transaction.commit();
     return await Bill.findByPk(bill.id, {
       include: [
+        { association: 'store', attributes: ['id', 'name', 'phone', 'address'] },
         { association: 'items', include: [{ association: 'product', attributes: ['id', 'name', 'barcode'] }] },
         { association: 'customer', attributes: ['id', 'name', 'phone'] },
         { association: 'biller', attributes: ['id', 'name', 'email', 'role'] }
@@ -208,9 +209,12 @@ const createBill = async (data, storeId, billedByUserId) => {
 
 const getBillById = async (id, storeId) => {
   const bill = await Bill.findOne({ where: { id, store_id: storeId },
-    include: [{ association: 'items', include: [{ association: 'product', attributes: ['id', 'name', 'barcode'] }] },
+    include: [
+      { association: 'store', attributes: ['id', 'name', 'phone', 'address'] },
+      { association: 'items', include: [{ association: 'product', attributes: ['id', 'name', 'barcode'] }] },
       { association: 'customer', attributes: ['id', 'name', 'phone'] },
-      { association: 'biller', attributes: ['id', 'name', 'email', 'role'] }] });
+      { association: 'biller', attributes: ['id', 'name', 'email', 'role'] }
+    ] });
   if (!bill) throw new AppError('Bill not found.', 404);
   return bill;
 };
@@ -229,6 +233,7 @@ const getBills = async (storeId, query) => {
   const { rows, count } = await Bill.findAndCountAll({
     where,
     include: [
+      { association: 'store', attributes: ['id', 'name', 'phone', 'address'] },
       { association: 'customer', attributes: ['id', 'name', 'phone'] },
       { association: 'biller', attributes: ['id', 'name', 'email', 'role'] },
       { 
