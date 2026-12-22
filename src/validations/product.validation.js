@@ -11,6 +11,7 @@ const createProductSchema = Joi.object({
 
   sku: Joi.string().max(100).allow('', null),
   barcode: Joi.string().max(100).allow('', null),
+  item_barcode: Joi.string().max(100).allow('', null),
 
   image_url: Joi.string().allow('', null),
 
@@ -89,6 +90,7 @@ const updateProductSchema = Joi.object({
 
   sku: Joi.string().max(100).allow('', null),
   barcode: Joi.string().max(100).allow('', null),
+  item_barcode: Joi.string().max(100).allow('', null),
 
   image_url: Joi.string().allow('', null),
 

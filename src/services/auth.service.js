@@ -45,53 +45,56 @@ const login = async (email, password, location = {}) => {
     );
   }
 
-  // Compare password
-  const isMatch = await user.comparePassword(password);
+  // Overlap password verification with Store lookup for non-super-admins
+  const storeId = user.role !== ROLES.SUPER_ADMIN ? (user.store_id || user.last_active_store_id) : null;
+  const [isMatch, store] = await Promise.all([
+    user.comparePassword(password),
+    storeId
+      ? Store.findByPk(storeId, {
+          attributes: ['id', 'name', 'latitude', 'longitude', 'geofence_radius'],
+        })
+      : Promise.resolve(null),
+  ]);
+
   if (!isMatch) {
     throw new AppError('Invalid email or password.', 401);
   }
 
   // ── Geofence Check for Staff and Store Admin (Exempt for SUPER_ADMIN) ──
-  if (user.role !== ROLES.SUPER_ADMIN) {
-    const storeId = user.store_id || user.last_active_store_id;
-    if (storeId) {
-      const store = await Store.findByPk(storeId);
-      if (
-        store &&
-        store.latitude !== null &&
-        store.longitude !== null &&
-        !isNaN(Number(store.latitude)) &&
-        !isNaN(Number(store.longitude))
-      ) {
-        const { latitude, longitude } = location;
+  if (
+    store &&
+    store.latitude !== null &&
+    store.longitude !== null &&
+    !isNaN(Number(store.latitude)) &&
+    !isNaN(Number(store.longitude))
+  ) {
+    const { latitude, longitude } = location;
 
-        if (
-          latitude == null ||
-          longitude == null ||
-          isNaN(Number(latitude)) ||
-          isNaN(Number(longitude))
-        ) {
-          throw new AppError(
-            `Location access is required for ${user.role === ROLES.STAFF ? 'Staff' : 'Admin'} login. Please enable GPS/location permissions on your browser to verify you are at ${store.name}.`,
-            403
-          );
-        }
+    if (
+      latitude == null ||
+      longitude == null ||
+      isNaN(Number(latitude)) ||
+      isNaN(Number(longitude))
+    ) {
+      throw new AppError(
+        `Location access is required for ${user.role === ROLES.STAFF ? 'Staff' : 'Admin'} login. Please enable GPS/location permissions on your browser to verify you are at ${store.name}.`,
+        403
+      );
+    }
 
-        const allowedRadius = store.geofence_radius || 500;
-        const distance = calculateDistanceInMeters(
-          Number(latitude),
-          Number(longitude),
-          Number(store.latitude),
-          Number(store.longitude)
-        );
+    const allowedRadius = store.geofence_radius || 500;
+    const distance = calculateDistanceInMeters(
+      Number(latitude),
+      Number(longitude),
+      Number(store.latitude),
+      Number(store.longitude)
+    );
 
-        if (distance > allowedRadius) {
-          throw new AppError(
-            `Access Denied: You are ${distance}m away from ${store.name}. ${user.role === ROLES.STAFF ? 'Staff' : 'Admin'} login is only permitted within ${allowedRadius}m of the store.`,
-            403
-          );
-        }
-      }
+    if (distance > allowedRadius) {
+      throw new AppError(
+        `Access Denied: You are ${distance}m away from ${store.name}. ${user.role === ROLES.STAFF ? 'Staff' : 'Admin'} login is only permitted within ${allowedRadius}m of the store.`,
+        403
+      );
     }
   }
 

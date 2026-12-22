@@ -20,6 +20,10 @@ const Product = sequelize.define('Product', {
     type: DataTypes.STRING(100),
     allowNull: true,
   },
+  item_barcode: {
+    type: DataTypes.STRING(100),
+    allowNull: true,
+  },
   sku: {
     type: DataTypes.STRING(100),
     allowNull: true,

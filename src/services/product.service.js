@@ -30,6 +30,7 @@ const createProduct = async (data, storeId) => {
         brand: productData.brand,
         sku: productData.sku,
         barcode: productData.barcode,
+        item_barcode: productData.item_barcode || null,
         category: productData.category,
         gender: productData.gender,
         fabric: productData.fabric,
@@ -129,6 +130,7 @@ const getProducts = async (storeId, query = {}) => {
       { brand: { [Op.iLike]: `%${query.search}%` } },
       { sku: { [Op.iLike]: `%${query.search}%` } },
       { barcode: { [Op.iLike]: `%${query.search}%` } },
+      { item_barcode: { [Op.iLike]: `%${query.search}%` } },
       { hsn_code: { [Op.iLike]: `%${query.search}%` } },
     ];
   }
@@ -307,6 +309,10 @@ const updateProduct = async (id, data, storeId) => {
     if (productData.barcode !== undefined) {
       updateData.barcode = productData.barcode;
       updateData.barcode_image_url = null;
+    }
+
+    if (productData.item_barcode !== undefined) {
+      updateData.item_barcode = productData.item_barcode || null;
     }
 
     await product.update(updateData, { transaction });

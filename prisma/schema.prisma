@@ -129,6 +129,7 @@ model Product {
 
   name              String          @db.VarChar(200)
   barcode           String?         @db.VarChar(100)
+  item_barcode      String?         @db.VarChar(100)
   sku               String?         @db.VarChar(100)
   brand             String?         @db.VarChar(100)
   category          String?         @db.VarChar(100)
@@ -176,6 +177,7 @@ model Product {
   @@unique([store_id, barcode], map: "products_store_barcode_unique")
   @@unique([store_id, sku], map: "products_store_sku_unique")
   @@index([store_id], map: "products_store_id_idx")
+  @@index([item_barcode], map: "products_item_barcode_idx")
   @@index([category], map: "products_category_idx")
   @@index([status], map: "products_status_idx")
   @@map("products")
